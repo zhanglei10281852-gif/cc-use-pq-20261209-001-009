@@ -3,6 +3,7 @@ import { explain } from './dossier/explain.js';
 import { analyze } from './dossier/analyze.js';
 import { readReport, saveReport } from './dossier/archive.js';
 import { compareReports } from './dossier/compare.js';
+import { readRechecks, submitRecheck } from './dossier/recheck.js';
 import { InputError } from './contracts.js';
 
 const USAGE = [
@@ -12,6 +13,8 @@ const USAGE = [
   'node src/cli.js analyze <演练清单> <归档目录>',
   'node src/cli.js show <归档目录> <演练编号>',
   'node src/cli.js compare <归档目录> <基准编号> <候选编号>',
+  'node src/cli.js recheck <归档目录> <原演练编号> <复验清单>',
+  'node src/cli.js recheck-show <归档目录> <原演练编号>',
 ].join('\n');
 
 async function execute([command, ...args]) {
@@ -36,6 +39,12 @@ async function execute([command, ...args]) {
   if (command === 'compare' && args.length === 3) {
     const [before, after] = await Promise.all([readReport(args[0], args[1]), readReport(args[0], args[2])]);
     return compareReports(before, after);
+  }
+  if (command === 'recheck' && args.length === 3) {
+    return submitRecheck(args[0], args[1], args[2]);
+  }
+  if (command === 'recheck-show' && args.length === 2) {
+    return readRechecks(args[0], args[1]);
   }
   throw new InputError('命令或参数无效\n' + USAGE);
 }

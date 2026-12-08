@@ -28,12 +28,19 @@ export function compile(root) {
   run('gcc', ['-O0', '-Wall', '-Wextra', '-Werror', join(SOURCE, 'rehearsal.c'), '-ldl', '-o', 'rehearsal'], root);
 }
 
+export function rebuildCandidate(root) {
+  const provider = join(SOURCE, 'provider.c');
+  run('gcc', ['-O0', '-g', '-Wall', '-Wextra', '-Werror', '-fPIC', '-shared', '-Wl,--build-id=sha1',
+    '-DCANDIDATE', provider, '-lcrypto', '-o', 'candidate.so'], root);
+}
+
 export function cli(...args) {
   return JSON.parse(run(process.execPath, ['src/cli.js', ...args], ROOT));
 }
 
 export async function collect(root, mode, runId = mode) {
-  const source = await mkdir(join(root, runId + '-markers'), { recursive: true });
+  const source = join(root, runId + '-markers');
+  await mkdir(source, { recursive: true });
   const policy = JSON.parse(await readFile(join(SOURCE, 'policy.json'), 'utf8'));
   const images = [];
   for (const alias of ['legacy', 'candidate']) {

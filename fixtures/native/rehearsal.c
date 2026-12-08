@@ -93,17 +93,35 @@ static void exercise(const char *path, const char *alias, const char *phase, con
 }
 
 int main(int argc, char *argv[]) {
-    if (argc != 2 || (strcmp(argv[1], "baseline") && strcmp(argv[1], "candidate") && strcmp(argv[1], "loss"))) {
+    if (argc != 2) {
         return 1;
     }
+    const char *mode = argv[1];
     tid = syscall(SYS_gettid);
     puts("CIPHER-MARKERS\t1");
     marker("OPEN", "worker");
-    exercise("./legacy.so", "legacy", "negotiate", "handshake", 0);
-    if (!strcmp(argv[1], "baseline")) {
+    if (!strcmp(mode, "baseline")) {
+        exercise("./legacy.so", "legacy", "negotiate", "handshake", 0);
         exercise("./legacy.so", "legacy", "seal", "message", 0);
+    } else if (!strcmp(mode, "candidate") || !strcmp(mode, "loss")) {
+        exercise("./legacy.so", "legacy", "negotiate", "handshake", 0);
+        exercise("./candidate.so", "candidate", "seal", "message", !strcmp(mode, "loss"));
+    } else if (!strcmp(mode, "loss-both")) {
+        exercise("./legacy.so", "legacy", "negotiate", "handshake", 1);
+        exercise("./candidate.so", "candidate", "seal", "message", 1);
+    } else if (!strcmp(mode, "mixed")) {
+        exercise("./legacy.so", "legacy", "seal", "message", 0);
+        exercise("./legacy.so", "legacy", "negotiate", "handshake", 1);
+    } else if (!strcmp(mode, "recheck")) {
+        exercise("./candidate.so", "candidate", "seal", "message", 0);
+    } else if (!strcmp(mode, "recheck-loss")) {
+        exercise("./candidate.so", "candidate", "seal", "message", 1);
+    } else if (!strcmp(mode, "recheck-negotiate")) {
+        exercise("./legacy.so", "legacy", "negotiate", "handshake", 0);
+    } else if (!strcmp(mode, "recheck-stray")) {
+        exercise("./candidate.so", "candidate", "seal-retry", "message", 0);
     } else {
-        exercise("./candidate.so", "candidate", "seal", "message", !strcmp(argv[1], "loss"));
+        return 1;
     }
     marker("EXIT", NULL);
     printf("COMPLETE\t%u\n", records);

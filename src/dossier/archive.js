@@ -31,7 +31,7 @@ export async function readReport(root, run) {
   return verifyReport(parseJson(raw.toString('utf8'), '归档报告'), run);
 }
 
-async function syncDirectory(root) {
+export async function syncDirectory(root) {
   if (process.platform === 'win32') {
     return;
   }
