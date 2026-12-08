@@ -1,0 +1,23 @@
+{
+  "id": "rehearsal-2026",
+  "stages": [
+    {
+      "process": "worker",
+      "phase": "negotiate",
+      "episodes": 1,
+      "minimum": 1,
+      "required": [{"role": "legacy", "symbol": "provider_digest"}],
+      "forbidden": [],
+      "context": []
+    },
+    {
+      "process": "worker",
+      "phase": "seal",
+      "episodes": 1,
+      "minimum": 1,
+      "required": [{"role": "candidate", "symbol": "provider_digest"}],
+      "forbidden": [{"role": "legacy", "symbol": "provider_digest"}],
+      "context": []
+    }
+  ]
+}
